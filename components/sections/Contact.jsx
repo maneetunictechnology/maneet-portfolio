@@ -17,6 +17,10 @@ import {
   AlertCircle,
 } from "lucide-react";
 
+const WEB3FORMS_ACCESS_KEY =
+  process.env.NEXT_PUBLIC_WEB3FORMS_ACCESS_KEY ||
+  "2982dc38-e584-4264-aff4-ce31d398e439";
+
 const QUICK_TOPICS = [
   "Engineering Role",
   "Project Inquiry",
@@ -135,45 +139,48 @@ export default function Contact() {
       return;
     }
 
+    if (form._gotcha) {
+      return;
+    }
+
     setStatus("submitting");
-    setFeedback("");
+    setFeedback("Sending...");
 
     try {
-      const res = await fetch("/api/contact", {
+      const formData = new FormData(e.target);
+      formData.append("access_key", WEB3FORMS_ACCESS_KEY);
+      formData.append("from_name", "MANEET Portfolio");
+      formData.append("replyto", trimmedEmail);
+      formData.set("subject", `[Portfolio] ${trimmedSubject}`);
+
+      const res = await fetch("https://api.web3forms.com/submit", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          name: trimmedName,
-          email: trimmedEmail,
-          subject: trimmedSubject,
-          message: trimmedMessage,
-          _gotcha: form._gotcha,
-        }),
+        body: formData,
       });
 
       const data = await res.json().catch(() => ({}));
 
-      if (!res.ok || !data.success) {
+      if (data.success) {
+        setSubmittedPayload({
+          name: trimmedName,
+          email: trimmedEmail,
+          subject: trimmedSubject,
+          message: trimmedMessage,
+        });
+        setDeliveredDirectly(true);
+        setStatus("success");
+        setFeedback("Form Submitted Successfully. Your inquiry has been delivered.");
+        setForm(INITIAL_FORM);
+        e.target.reset();
+      } else {
         setStatus("error");
         setFeedback(
-          data.error || "Unable to submit right now. Use direct email below."
+          data.message || "Error submitting form. Please use direct email below."
         );
-        return;
       }
-
-      setSubmittedPayload({
-        name: trimmedName,
-        email: trimmedEmail,
-        subject: trimmedSubject,
-        message: trimmedMessage,
-      });
-      setDeliveredDirectly(Boolean(data.delivered));
-      setStatus("success");
-      setFeedback(data.message || "Message received.");
-      setForm(INITIAL_FORM);
     } catch {
       setStatus("error");
-      setFeedback("Network error. Send directly via email instead.");
+      setFeedback("Network error. Please use the email client option instead.");
     }
   };
 
