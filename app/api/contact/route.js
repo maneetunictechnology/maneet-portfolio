@@ -75,6 +75,8 @@ async function forwardViaWeb3Forms({ name, email, subject, message }) {
     },
     body: JSON.stringify({
       access_key: accessKey,
+      from_name: "MANEET Portfolio",
+      replyto: email,
       name,
       email,
       subject: `[Portfolio] ${subject}`,
