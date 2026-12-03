@@ -94,10 +94,10 @@ export default function Skills() {
         {/* Section Header */}
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12 sm:mb-16">
           <SectionHeading
-            tag="AI Architecture &amp; Stack"
-            title="TECHNICAL"
-            highlight="SKILLS ECOSYSTEM."
-            subtitle="An interactive, multi-dimensional matrix of modern frontend engineering, asynchronous backend services, and NoSQL document modeling."
+            tag="Technical Capabilities"
+            title="CORE"
+            highlight="TECHNOLOGY STACK."
+            subtitle="Frontend, backend, and database technologies applied in production web development."
             className="mb-0 md:mb-0"
           />
 
@@ -346,10 +346,10 @@ export default function Skills() {
             </div>
             <div>
               <h4 className="text-base sm:text-lg font-heading font-bold text-text-primary">
-                Configurable &amp; Production-Focused Architecture
+                End-to-End Application Delivery
               </h4>
               <p className="text-xs sm:text-sm text-text-secondary font-light">
-                All proficiencies and technological connections are structured inside an extensible data module.
+                Structured frontend interfaces integrated with RESTful services and MongoDB persistence.
               </p>
             </div>
           </div>

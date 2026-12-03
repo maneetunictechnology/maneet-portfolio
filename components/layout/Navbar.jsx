@@ -104,7 +104,7 @@ export default function Navbar() {
               onClick={(e) => handleLinkClick(e, "#contact")}
               className="relative px-5 py-2.5 rounded-full bg-text-primary text-black font-heading font-bold text-xs uppercase tracking-wider hover:bg-accent hover:shadow-[0_0_20px_rgba(199,255,74,0.4)] transition-all duration-300"
             >
-              Let&apos;s Talk
+              Inquire
             </MagneticButton>
           </div>
 
@@ -156,7 +156,7 @@ export default function Navbar() {
         <div className="border-t border-white/10 pt-6 space-y-4">
           <div className="flex items-center justify-between text-xs font-mono text-text-secondary">
             <span>DIRECT INQUIRIES</span>
-            <span className="text-accent">AVAILABLE NOW</span>
+            <span className="text-accent">OPEN TO ROLES</span>
           </div>
           <a
             href={`mailto:${DEVELOPER_PROFILE.email}`}

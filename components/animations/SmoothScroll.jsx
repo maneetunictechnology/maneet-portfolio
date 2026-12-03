@@ -34,7 +34,24 @@ export default function SmoothScroll({ children }) {
     gsap.ticker.add(updateLenis);
     gsap.ticker.lagSmoothing(0);
 
+    let resizeTimer;
+    const resizeObserver =
+      typeof ResizeObserver !== "undefined"
+        ? new ResizeObserver(() => {
+            clearTimeout(resizeTimer);
+            resizeTimer = setTimeout(() => {
+              ScrollTrigger.refresh();
+            }, 150);
+          })
+        : null;
+
+    if (resizeObserver) {
+      resizeObserver.observe(document.body);
+    }
+
     return () => {
+      clearTimeout(resizeTimer);
+      resizeObserver?.disconnect();
       lenis.off("scroll", ScrollTrigger.update);
       gsap.ticker.remove(updateLenis);
       lenis.destroy();

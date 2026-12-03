@@ -43,17 +43,19 @@ export default function Preloader({ onComplete }) {
 
   const [percent, setPercent] = useState(0);
   const [activeCodeLine, setActiveCodeLine] = useState(0);
-  const [mousePos, setMousePos] = useState({ x: 0, y: 0 });
   const [accelerated, setAccelerated] = useState(false);
+  const [isDone, setIsDone] = useState(false);
   const [scrambledName, setScrambledName] = useState(["M", "A", "N", "E", "E", "T"]);
 
   const targetName = useMemo(() => ["M", "A", "N", "E", "E", "T"], []);
 
-  // 1. Interactive HTML5 Cybernetic Constellation Canvas
+  // 1. Interactive HTML5 Constellation Canvas (stops cleanly when done)
   useEffect(() => {
+    if (isDone) return;
     const canvas = canvasRef.current;
     if (!canvas) return;
     const ctx = canvas.getContext("2d");
+    if (!ctx) return;
     let animationFrameId;
     let width = (canvas.width = window.innerWidth);
     let height = (canvas.height = window.innerHeight);
@@ -63,10 +65,10 @@ export default function Preloader({ onComplete }) {
       width = canvas.width = window.innerWidth;
       height = canvas.height = window.innerHeight;
     };
-    window.addEventListener("resize", handleResize);
+    window.addEventListener("resize", handleResize, { passive: true });
 
-    // Particle nodes
-    const particleCount = Math.min(Math.floor((width * height) / 18000), 55);
+    // Particle nodes (capped for low CPU overhead)
+    const particleCount = Math.min(Math.floor((width * height) / 24000), 40);
     const particles = Array.from({ length: particleCount }).map(() => ({
       x: Math.random() * width,
       y: Math.random() * height,
@@ -76,13 +78,13 @@ export default function Preloader({ onComplete }) {
       baseAlpha: Math.random() * 0.4 + 0.2,
     }));
 
-    let mouse = { x: width / 2, y: height / 2, isHovered: false };
+    const mouse = { x: width / 2, y: height / 2, isHovered: false };
     const handleMouseMove = (e) => {
       mouse.x = e.clientX;
       mouse.y = e.clientY;
       mouse.isHovered = true;
     };
-    window.addEventListener("mousemove", handleMouseMove);
+    window.addEventListener("mousemove", handleMouseMove, { passive: true });
 
     let tick = 0;
     const render = () => {
@@ -91,6 +93,7 @@ export default function Preloader({ onComplete }) {
 
       // Render connecting lines
       const maxDistance = 110;
+      ctx.lineWidth = 0.8;
       for (let i = 0; i < particles.length; i++) {
         for (let j = i + 1; j < particles.length; j++) {
           const dx = particles[i].x - particles[j].x;
@@ -101,7 +104,6 @@ export default function Preloader({ onComplete }) {
             const alpha = (1 - dist / maxDistance) * 0.22;
             ctx.beginPath();
             ctx.strokeStyle = `rgba(199, 255, 74, ${alpha})`;
-            ctx.lineWidth = 0.8;
             ctx.moveTo(particles[i].x, particles[i].y);
             ctx.lineTo(particles[j].x, particles[j].y);
             ctx.stroke();
@@ -109,13 +111,12 @@ export default function Preloader({ onComplete }) {
         }
       }
 
-      // Render & update particles
+      // Render & update particles without expensive shadowBlur
       particles.forEach((p) => {
-        // Mouse avoidance force
         const mdx = p.x - mouse.x;
         const mdy = p.y - mouse.y;
         const mDist = Math.hypot(mdx, mdy);
-        if (mDist < 120 && mouse.isHovered) {
+        if (mDist < 120 && mouse.isHovered && mDist > 0) {
           const force = (120 - mDist) / 120;
           p.x += (mdx / mDist) * force * 3;
           p.y += (mdy / mDist) * force * 3;
@@ -124,20 +125,15 @@ export default function Preloader({ onComplete }) {
         p.x += p.vx;
         p.y += p.vy;
 
-        // Wrap around borders
         if (p.x < 0) p.x = width;
         if (p.x > width) p.x = 0;
         if (p.y < 0) p.y = height;
         if (p.y > height) p.y = 0;
 
-        // Glow particle
         ctx.beginPath();
         ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
         ctx.fillStyle = `rgba(199, 255, 74, ${p.baseAlpha + Math.sin(tick * 0.05) * 0.15})`;
-        ctx.shadowBlur = 8;
-        ctx.shadowColor = "#C7FF4A";
         ctx.fill();
-        ctx.shadowBlur = 0;
       });
 
       animationFrameId = requestAnimationFrame(render);
@@ -150,19 +146,17 @@ export default function Preloader({ onComplete }) {
       window.removeEventListener("resize", handleResize);
       window.removeEventListener("mousemove", handleMouseMove);
     };
-  }, []);
+  }, [isDone]);
 
-  // 2. Parallax mouse tracking on the HUD
+  // 2. Parallax mouse tracking directly on DOM (no React re-renders)
   const handleContainerMouseMove = useCallback((e) => {
-    if (!containerRef.current) return;
-    const { clientX, clientY } = e;
-    const { innerWidth, innerHeight } = window;
-    const x = (clientX / innerWidth - 0.5) * 20; // -10 to +10 deg
-    const y = (clientY / innerHeight - 0.5) * -20; // +10 to -10 deg
-    setMousePos({ x, y });
+    if (!hudRef.current) return;
+    const x = (e.clientX / window.innerWidth - 0.5) * 8;
+    const y = (e.clientY / window.innerHeight - 0.5) * -8;
+    hudRef.current.style.transform = `perspective(1000px) rotateX(${y}deg) rotateY(${x}deg)`;
   }, []);
 
-  // 3. Cyberpunk Name Decryption / Scramble effect based on percentage
+  // 3. Name Decryption / Scramble effect based on percentage
   useEffect(() => {
     if (percent >= 90) {
       setScrambledName(targetName);
@@ -172,39 +166,41 @@ export default function Preloader({ onComplete }) {
     const lockedCount = Math.floor((percent / 90) * targetName.length);
     const updated = targetName.map((char, index) => {
       if (index < lockedCount) return char;
-      const randomGlyph = GLYPHS[Math.floor(Math.random() * GLYPHS.length)];
-      return randomGlyph;
+      return GLYPHS[Math.floor(Math.random() * GLYPHS.length)];
     });
     setScrambledName(updated);
   }, [percent, targetName]);
 
   // 4. Master Timeline Animation & Counter
   useEffect(() => {
-    // Respect reduced motion
     const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (prefersReducedMotion) {
+    const alreadyShown = typeof window !== "undefined" && sessionStorage.getItem("maneet_preloaded") === "1";
+
+    if (prefersReducedMotion || alreadyShown) {
+      setIsDone(true);
       if (onComplete) onComplete();
       return;
     }
 
-    const container = containerRef.current;
     const columns = columnsRef.current;
     const letters = lettersRef.current;
     const counterObj = { val: 0 };
 
     const tl = gsap.timeline({
       onComplete: () => {
-        // Dramatic Multi-Column Venetian Shutter Exit with Alternating Directions
         gsap.to(columns, {
           yPercent: (i) => (i % 2 === 0 ? -100 : 100),
-          duration: 0.95,
+          duration: 0.65,
           stagger: {
-            amount: 0.28,
+            amount: 0.2,
             from: "center",
           },
           ease: "power4.inOut",
           onComplete: () => {
-            if (container) container.style.display = "none";
+            try {
+              sessionStorage.setItem("maneet_preloaded", "1");
+            } catch {}
+            setIsDone(true);
             if (onComplete) onComplete();
           },
         });
@@ -213,30 +209,27 @@ export default function Preloader({ onComplete }) {
 
     timelineRef.current = tl;
 
-    // Initial setups
-    gsap.set(letters, { y: 60, opacity: 0, rotateX: 60, scale: 0.9 });
+    gsap.set(letters, { y: 40, opacity: 0, rotateX: 45, scale: 0.92 });
 
-    // Sequence
     tl.to(letters, {
       y: 0,
       opacity: 1,
       rotateX: 0,
       scale: 1,
-      duration: 0.8,
-      stagger: 0.07,
-      ease: "back.out(1.6)",
+      duration: 0.55,
+      stagger: 0.05,
+      ease: "back.out(1.4)",
     })
       .to(
         counterObj,
         {
           val: 100,
-          duration: 2.1,
+          duration: 1.35,
           ease: "power2.inOut",
           onUpdate: () => {
             const current = Math.floor(counterObj.val);
-            setPercent(current);
+            setPercent((prev) => (prev === current ? prev : current));
 
-            // Sync live code stream
             if (current < 20) setActiveCodeLine(0);
             else if (current < 40) setActiveCodeLine(1);
             else if (current < 65) setActiveCodeLine(2);
@@ -244,17 +237,17 @@ export default function Preloader({ onComplete }) {
             else setActiveCodeLine(4);
           },
         },
-        "-=0.3"
+        "-=0.25"
       )
       .to(
         [".preloader-fade", letters],
         {
           opacity: 0,
-          scale: 0.95,
-          duration: 0.35,
+          scale: 0.96,
+          duration: 0.25,
           ease: "power2.in",
         },
-        "-=0.1"
+        "-=0.05"
       );
 
     return () => {
@@ -266,8 +259,10 @@ export default function Preloader({ onComplete }) {
   const handleAccelerate = useCallback(() => {
     if (accelerated || !timelineRef.current) return;
     setAccelerated(true);
-    timelineRef.current.timeScale(2.8); // fast-forward animation speed
+    timelineRef.current.timeScale(3);
   }, [accelerated]);
+
+  if (isDone) return null;
 
   return (
     <aside
@@ -346,10 +341,9 @@ export default function Preloader({ onComplete }) {
       <div
         ref={hudRef}
         style={{
-          transform: `perspective(1000px) rotateX(${mousePos.y * 0.4}deg) rotateY(${mousePos.x * 0.4}deg)`,
           transition: "transform 0.15s cubic-bezier(0.2, 0, 0.2, 1)",
         }}
-        className="relative z-20 h-full w-full flex flex-col justify-between p-6 sm:p-10 md:p-14 pointer-events-none"
+        className="relative z-20 h-full w-full flex flex-col justify-between p-6 sm:p-10 md:p-14 pointer-events-none will-change-transform"
       >
         {/* TOP BAR: Telemetry Diagnostics HUD */}
         <div className="preloader-fade flex justify-between items-center text-[10px] sm:text-xs font-mono text-text-secondary tracking-widest uppercase">

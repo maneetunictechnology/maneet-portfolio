@@ -24,12 +24,26 @@ export default function HeroScene() {
   const [mounted, setMounted] = useState(false);
   const [hasWebGL, setHasWebGL] = useState(true);
   const [isExploded, setIsExploded] = useState(false);
+  const [inView, setInView] = useState(true);
+  const containerRef = useRef(null);
   const controlsRef = useRef(null);
 
   useEffect(() => {
     setMounted(true);
     setHasWebGL(isWebGLSupported());
   }, []);
+
+  useEffect(() => {
+    const el = containerRef.current;
+    if (!el || typeof IntersectionObserver === "undefined") return;
+
+    const observer = new IntersectionObserver(
+      ([entry]) => setInView(entry.isIntersecting),
+      { threshold: 0.05 }
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [mounted]);
 
   const triggerExplosion = useCallback(() => {
     setIsExploded(true);
@@ -51,11 +65,13 @@ export default function HeroScene() {
 
   return (
     <div
+      ref={containerRef}
       className="w-full h-full relative cursor-grab active:cursor-grabbing select-none group/scene"
       onDoubleClick={triggerExplosion}
     >
       <Suspense fallback={<FallbackSculpture />}>
         <Canvas
+          frameloop={inView ? "always" : "never"}
           gl={{
             antialias: true,
             alpha: true,

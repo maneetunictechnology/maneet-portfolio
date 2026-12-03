@@ -43,7 +43,7 @@ export default function Footer() {
               Frontend Developer
             </p>
             <p className="text-text-secondary text-sm font-light max-w-sm leading-relaxed">
-              I build modern and interactive web experiences through code, creativity and motion.
+              Frontend developer specializing in scalable React and Next.js web applications.
             </p>
           </div>
 
@@ -102,7 +102,7 @@ export default function Footer() {
         {/* Bottom Bar */}
         <div className="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs font-mono text-text-muted">
           <div>
-            &copy; {currentYear} MANEET. Crafted with Next.js, Three.js &amp; GSAP.
+            &copy; {currentYear} MANEET. Engineered with Next.js, Three.js &amp; GSAP.
           </div>
 
           {/* Back to top button */}

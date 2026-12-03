@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useMemo, useState } from "react";
+import { useRef, useMemo, useState, useEffect } from "react";
 import { Canvas, useFrame } from "@react-three/fiber";
 import { Html, Float } from "@react-three/drei";
 import * as THREE from "three";
@@ -218,9 +218,28 @@ function ConstellationGraph({ activeSkillId, onSelectSkill }) {
 }
 
 export default function SkillsConstellation({ activeSkillId, onSelectSkill }) {
+  const containerRef = useRef(null);
+  const [inView, setInView] = useState(true);
+
+  useEffect(() => {
+    const el = containerRef.current;
+    if (!el || typeof IntersectionObserver === "undefined") return;
+
+    const observer = new IntersectionObserver(
+      ([entry]) => setInView(entry.isIntersecting),
+      { threshold: 0.05 }
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+
   return (
-    <div className="w-full h-full relative cursor-grab active:cursor-grabbing select-none">
+    <div
+      ref={containerRef}
+      className="w-full h-full relative cursor-grab active:cursor-grabbing select-none"
+    >
       <Canvas
+        frameloop={inView ? "always" : "never"}
         camera={{ position: [0, 0, 5.5], fov: 48 }}
         gl={{ antialias: true, alpha: true, powerPreference: "high-performance" }}
         dpr={[1, 1.5]}

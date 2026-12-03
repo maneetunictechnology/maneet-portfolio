@@ -45,12 +45,15 @@ export default function Journey() {
         gsap.from(el, {
           scrollTrigger: {
             trigger: el,
-            start: "top 85%",
+            start: "top 92%",
+            once: true,
+            fastScrollEnd: true,
           },
-          y: 40,
+          y: 24,
           opacity: 0,
-          duration: 0.8,
+          duration: 0.45,
           ease: "power3.out",
+          clearProps: "transform,opacity",
         });
       });
     }, container);
@@ -69,10 +72,10 @@ export default function Journey() {
 
       <div className="container-custom relative z-10">
         <SectionHeading
-          tag="Progression"
-          title="ALWAYS LEARNING."
-          highlight="ALWAYS BUILDING."
-          subtitle="An honest progression of my technical exploration as a frontend developer, advancing from semantic foundations to cinematic digital interactions."
+          tag="Career Progression"
+          title="CONTINUOUS"
+          highlight="DEVELOPMENT."
+          subtitle="A structured progression from core web standards to full-stack and interactive engineering."
         />
 
         {/* Timeline Structure */}

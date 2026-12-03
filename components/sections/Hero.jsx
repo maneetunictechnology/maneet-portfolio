@@ -165,7 +165,7 @@ export default function Hero({ ready = true }) {
               </span>
             </div>
             <span className="hidden sm:inline-block text-xs font-mono text-text-muted">
-              &bull; CREATIVE &amp; INTERACTIVE
+              &bull; WEB ARCHITECTURE &amp; UI ENGINEERING
             </span>
           </div>
 
@@ -173,12 +173,12 @@ export default function Hero({ ready = true }) {
           <h1 className="font-heading font-extrabold text-5xl sm:text-7xl md:text-8xl xl:text-[6.5rem] tracking-tightest leading-[0.92] uppercase select-none">
             <div className="overflow-hidden">
               <span ref={line1Ref} className="inline-block text-text-primary">
-                I BUILD
+                ENGINEERING
               </span>
             </div>
             <div className="overflow-hidden">
               <span ref={line2Ref} className="inline-block text-outline">
-                DIGITAL
+                REFINED WEB
               </span>
             </div>
             <div className="overflow-hidden">
@@ -192,12 +192,28 @@ export default function Hero({ ready = true }) {
           </h1>
 
           {/* Supporting Text */}
-          <p
+          <div
             ref={descRef}
-            className="mt-6 sm:mt-8 max-w-xl text-base sm:text-lg md:text-xl text-text-secondary font-light leading-relaxed"
+            className="mt-6 sm:mt-8 max-w-xl space-y-3"
           >
-            I build modern and interactive web experiences through code, creativity and motion.
-          </p>
+            <p className="text-base sm:text-lg md:text-xl text-text-secondary font-light leading-relaxed">
+              Delivering reliable, high-performance web applications with React, Next.js, and modern interface engineering.
+            </p>
+            <ul className="flex flex-wrap items-center gap-x-5 gap-y-2 text-xs font-mono text-text-muted uppercase tracking-wider">
+              <li className="flex items-center gap-2">
+                <span className="w-1.5 h-1.5 rounded-full bg-accent" />
+                <span>React &amp; Next.js</span>
+              </li>
+              <li className="flex items-center gap-2">
+                <span className="w-1.5 h-1.5 rounded-full bg-accent" />
+                <span>GSAP &amp; Three.js</span>
+              </li>
+              <li className="flex items-center gap-2">
+                <span className="w-1.5 h-1.5 rounded-full bg-accent" />
+                <span>Node.js &amp; MongoDB</span>
+              </li>
+            </ul>
+          </div>
 
           {/* CTAs */}
           <div ref={ctaRef} className="mt-8 sm:mt-10 flex flex-wrap items-center gap-4 sm:gap-6">
@@ -207,7 +223,7 @@ export default function Hero({ ready = true }) {
               onClick={(e) => handleScrollTo(e, "projects")}
               className="group relative px-7 py-3.5 rounded-full bg-accent text-black font-heading font-bold text-sm tracking-wider uppercase flex items-center gap-2 shadow-[0_0_30px_rgba(199,255,74,0.35)] hover:bg-[#bbf63c] hover:shadow-[0_0_40px_rgba(199,255,74,0.5)] transition-all"
             >
-              <span>Explore My Work</span>
+              <span>View Selected Work</span>
               <ArrowUpRight
                 size={18}
                 className="group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform"
@@ -220,7 +236,7 @@ export default function Hero({ ready = true }) {
               onClick={(e) => handleScrollTo(e, "contact")}
               className="px-6 py-3.5 rounded-full border border-white/15 bg-white/[0.03] text-text-primary font-heading font-bold text-sm tracking-wider uppercase hover:bg-white/10 hover:border-white/30 transition-all"
             >
-              Let&apos;s Connect
+              Contact Me
             </MagneticButton>
           </div>
         </div>
@@ -242,7 +258,7 @@ export default function Hero({ ready = true }) {
       >
         <div className="flex items-center gap-3">
           <span className="w-2 h-2 rounded-full bg-accent" />
-          <span className="tracking-widest uppercase">BASED IN INDIA &bull; OPEN WORLDWIDE</span>
+          <span className="tracking-widest uppercase">BASED IN INDIA &bull; AVAILABLE FOR GLOBAL OPPORTUNITIES</span>
         </div>
 
         <a

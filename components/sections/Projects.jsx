@@ -28,12 +28,15 @@ export default function Projects() {
         gsap.from(cardRef.current, {
           scrollTrigger: {
             trigger: cardRef.current,
-            start: "top 80%",
+            start: "top 92%",
+            once: true,
+            fastScrollEnd: true,
           },
-          y: 60,
+          y: 30,
           opacity: 0,
-          duration: 1,
+          duration: 0.5,
           ease: "power3.out",
+          clearProps: "transform,opacity",
         });
       }
     }, container);
@@ -52,9 +55,9 @@ export default function Projects() {
 
       <div className="container-custom relative z-10">
         <SectionHeading
-          tag="Portfolio"
-          title="SELECTED WORKS."
-          subtitle="A showcase of functional, modern frontend applications built with attention to design, user interaction, and clean code."
+          tag="Selected Works"
+          title="FEATURED PROJECTS."
+          subtitle="Production web applications demonstrating architectural clarity, performance, and user experience."
         />
 
         {/* Project Showcase List */}
@@ -121,7 +124,7 @@ export default function Projects() {
                   aria-label="View full resolution image"
                 >
                   <Eye size={14} />
-                  <span>Inspect Screenshot</span>
+                  <span>Inspect View</span>
                 </button>
               </div>
 
@@ -146,7 +149,7 @@ export default function Projects() {
                     {/* Verified Features */}
                     <div className="space-y-2.5">
                       <p className="text-xs font-mono uppercase tracking-widest text-text-secondary mb-3">
-                        Key Capabilities Built
+                        Key Deliverables
                       </p>
                       {project.verifiedKeyFeatures.map((feat, i) => (
                         <div
@@ -186,7 +189,7 @@ export default function Projects() {
                     {project.gallery && project.gallery.length > 0 && (
                       <div>
                         <p className="text-xs font-mono uppercase tracking-widest text-text-secondary mb-4">
-                          Verified UI Screenshots
+                          Interface Previews
                         </p>
                         <div className="grid grid-cols-3 gap-3">
                           {project.gallery.map((img, idx) => (
@@ -218,7 +221,7 @@ export default function Projects() {
                           rel="noopener noreferrer"
                           className="px-6 py-3 rounded-full bg-accent text-black font-heading font-bold text-xs uppercase tracking-wider flex items-center gap-2 hover:bg-[#bbf63c] transition-all shadow-[0_0_20px_rgba(199,255,74,0.3)]"
                         >
-                          <span>View on GitHub</span>
+                          <span>Repository</span>
                           <ArrowUpRight size={16} />
                         </MagneticButton>
                       )}
@@ -231,7 +234,7 @@ export default function Projects() {
                           rel="noopener noreferrer"
                           className="px-6 py-3 rounded-full border border-accent/40 bg-accent/10 text-accent hover:bg-accent hover:text-black font-heading font-bold text-xs uppercase tracking-wider flex items-center gap-2 transition-all shadow-[0_0_15px_rgba(199,255,74,0.15)] hover:shadow-[0_0_25px_rgba(199,255,74,0.4)]"
                         >
-                          <span>View Demo</span>
+                          <span>Live Application</span>
                           <ExternalLink size={16} />
                         </MagneticButton>
                       )}

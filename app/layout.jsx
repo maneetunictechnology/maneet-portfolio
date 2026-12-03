@@ -4,9 +4,9 @@ import CustomCursor from "@/components/ui/CustomCursor";
 
 export const metadata = {
   metadataBase: new URL("https://maneet-portfolio.vercel.app"),
-  title: "MANEET — Frontend Developer | Creative Web Experiences",
+  title: "MANEET — Frontend Developer | Web Architecture & UI Engineering",
   description:
-    "I am a growing frontend developer passionate about creating modern, visually engaging and interactive digital experiences. I build modern and interactive web experiences through code, creativity and motion.",
+    "Frontend developer dedicated to engineering accessible, performant, and refined web applications with React, Next.js, GSAP, and Three.js.",
   keywords: [
     "Maneet",
     "Frontend Developer",
@@ -21,9 +21,9 @@ export const metadata = {
   authors: [{ name: "MANEET", url: "https://github.com/maneetunictechnology/maneet-portfolio" }],
   creator: "MANEET",
   openGraph: {
-    title: "MANEET — Frontend Developer | Creative Web Experiences",
+    title: "MANEET — Frontend Developer | Web Architecture & UI Engineering",
     description:
-      "I build modern and interactive web experiences through code, creativity and motion.",
+      "Frontend developer specializing in scalable React, Next.js, and interactive web applications.",
     url: "https://maneet-portfolio.vercel.app",
     siteName: "MANEET Portfolio",
     locale: "en_US",
@@ -33,7 +33,7 @@ export const metadata = {
     card: "summary_large_image",
     title: "MANEET — Frontend Developer",
     description:
-      "I build modern and interactive web experiences through code, creativity and motion.",
+      "Frontend developer specializing in scalable React, Next.js, and interactive web applications.",
   },
   icons: {
     icon: "/favicon.svg",
@@ -50,7 +50,7 @@ export const viewport = {
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="en" className="dark scroll-smooth">
+    <html lang="en" className="dark">
       <head>
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
